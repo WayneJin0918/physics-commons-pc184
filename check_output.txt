@@ -1,0 +1,1 @@
+{"valid": true, "level": "A", "milestone": "L3", "score": 0, "objective": 0, "improves_record": true, "message": "Verified all 12 tube residues and term count bounds [40, 40]."}
