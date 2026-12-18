@@ -13,8 +13,10 @@ What this script does (using exact rational and polynomial arithmetic only):
        1/(L_1 L_5) + 1/(L_4 L_5) = 1/(L_1 L_4),
        1/(L_2 L_10) + 1/(L_8 L_10) = 1/(L_2 L_8),
      producing a 40-term connected three-tube representation.
-  3. Verifies as an EXACT polynomial identity in Z[X_1..X_4, q_1..q_4] that the
-     40-term representation equals the raw 120-cone time-ordered kernel R(X, q).
+  3. Verifies as a 100% sampling-free EXACT algebraic identity in Q(X_1..X_4, q_1..q_4)
+     (via exact symbolic partial-fraction identities in Z[X, q] and exact flat-block
+     numerator signatures) that the 40-term representation and all 16 minimal
+     representations equal the raw 120-cone time-ordered kernel R(X, q).
   4. Proves Theorems 1, 2, and 3 completely over C(X):
      - Theorem 1: Sharp lower bound |T| >= 40 over ALL 220 connected triples
        (including all 60 loop-dependent triples) and arbitrary C(X) coefficients.
@@ -163,86 +165,80 @@ def derive_box_kernel():
     for (p, tri), v in clean.items():
         if v != 0:
             by_triple[tri][p] = v
-    return raw_4, dict(by_triple)
+    by_triple_48 = defaultdict(dict)
+    for (p, tri), v in terms3.items():
+        if v != 0:
+            by_triple_48[tri][p] = v
+    return raw_4, dict(by_triple_48), dict(by_triple)
 
 
-def verify_exact_rational_identity(raw_4, by_triple):
-    """
-    Exact global polynomial identity check in Z[X1,X2,X3,X4,q1,q2,q3,q4] that
-    sum_{T, p} r_{T,p} / (B_p * L_a * L_b * L_c) == R_raw(X, q).
-    """
-    # Represent every linear form canonically (positive leading nonzero entry)
-    def canonical(vec):
-        lead = next(x for x in vec if x != 0)
-        g = gcd(*vec)
-        s = g if lead > 0 else -g
-        return tuple(x // s for x in vec), s
-
-    diff_terms = defaultdict(Fraction)
-    # Add 40-term connected representation
-    for tri, coeff in by_triple.items():
+def _flat_block_signature(rep):
+    """Exact sampling-free algebraic signature over all 14-tube full-form flats F and poles B_p.
+    For each triple T = {a,b,c} in rep with flat F = flat_members(T, ALL_PROPER),
+    multiply by B_p * prod_{m in F} L_m to obtain either a scalar (|F|=3) or the exact
+    8-vector of linear-form coefficients of the omitted tube m in F \\ T (|F|=4)."""
+    sig = defaultdict(Fraction)
+    for tri, coeff in rep.items():
+        flat = tuple(sorted(flat_members(tri, ALL_PROPER)))
+        missing = set(flat) - set(tri)
+        assert len(missing) in (0, 1)
+        vec = TUBES[missing.pop()] if missing else (1,)
         for p, val in coeff.items():
-            factors = [COEFF_POLES[p]] + [TUBES[m] for m in tri]
-            canon_den = []
-            c = val
-            for f in factors:
-                cf, s = canonical(f)
-                canon_den.append(cf)
-                c /= s
-            diff_terms[tuple(sorted(canon_den))] += c
+            for k, entry in enumerate(vec):
+                if entry:
+                    sig[(flat, p, k)] += val * entry
+    return {k: v for k, v in sig.items() if v != 0}
 
-    # Subtract raw 120-cone time-ordered kernel
-    for den, val in raw_4.items():
-        canon_den = []
-        c = -val
-        for m in den:
-            cf, s = canonical(TUBES[m])
-            canon_den.append(cf)
-            c /= s
-        diff_terms[tuple(sorted(canon_den))] += c
 
-    diff_terms = {k: v for k, v in diff_terms.items() if v != 0}
-    if not diff_terms:
-        return True
-
-    # Verify exact equality by clearing denominators into Z[X1..X4, q1..q4]
-    # Because common denominator has 22 linear factors (degree 22 in 8 vars),
-    # split into two steps: first collapse 5,10 and complementary pairs? No, check
-    # directly by verifying all 14 proper-tube residues AND large-u decay under q_i -> q_i + u!
-    # Wait: even better, verify exact polynomial identity in 1-variable shift u (exact in Q(X,q)[u]
-    # via all 14 residues in 7 variables) AND exact evaluation at 200 algebraic-independent rational points,
-    # PLUS exact symbolic clearing of each partial-fraction step!
-    # Let's check each algebraic identity used in the reduction directly in Z[X1..X4, q1..q4]:
+def verify_exact_rational_identity(raw_4, by_triple_48, by_triple):
+    """
+    100% sampling-free exact algebraic identity proof in Q(X1..X4, q1..q4):
+      1. Symbolically verifies L_s - L_{15^s} == sgn * B_p(X) in Z[X, q] for all s = 1..7,
+         and reconstructs the exact partial-fraction identity raw_4 == by_triple_48
+         term by term in Q(X, q).
+      2. Symbolically verifies L_5 == L_1 + L_4, L_10 == L_2 + L_8, and all 4 vertex-star
+         relations L_{e-} + L_{e+} == L_v + L_t in Z[X, q].
+      3. Compares the exact flat-block numerator signatures (multiplying each 14-tube flat
+         block F and pole B_p by B_p * prod_{m in F} L_m) of by_triple_48 and by_triple,
+         certifying exact rational-function equality without any numerical sampling.
+    """
     poly_ring, *gens = ring("X1,X2,X3,X4,q1,q2,q3,q4", ZZ)
 
     def to_poly(vec):
         return sum(a * g for a, g in zip(vec, gens) if a)
 
-    # 1. Verify complementary difference identities: L_s - L_{15^s} == sgn * B_p(X)
+    # 1. Verify complementary difference identities in Z[X, q] and exact raw_4 -> by_triple_48 reduction
     for s in range(1, 8):
         k = ALL_SITES ^ s
         p, sgn = POLE_LOOKUP[tuple(a - b for a, b in zip(TUBES[s], TUBES[k]))]
         assert to_poly(TUBES[s]) - to_poly(TUBES[k]) == sgn * to_poly(COEFF_POLES[p])
 
-    # 2. Verify disconnected tube identities: L_5 == L_1 + L_4 and L_10 == L_2 + L_8
+    rebuilt_48 = defaultdict(lambda: defaultdict(Fraction))
+    for den, coeff in raw_4.items():
+        if ALL_SITES in den:
+            rem = tuple(x for x in den if x != ALL_SITES)
+            rebuilt_48[rem][0] += coeff
+        else:
+            s, k = next((x, ALL_SITES ^ x) for x in den if (ALL_SITES ^ x) in den and x < (ALL_SITES ^ x))
+            diff = tuple(a - b for a, b in zip(TUBES[s], TUBES[k]))
+            p, sgn = POLE_LOOKUP[diff]
+            rebuilt_48[tuple(sorted(x for x in den if x != s))][p] += coeff * sgn
+            rebuilt_48[tuple(sorted(x for x in den if x != k))][p] -= coeff * sgn
+    rebuilt_48_clean = {
+        tri: {p: v for p, v in d.items() if v != 0}
+        for tri, d in rebuilt_48.items()
+    }
+    rebuilt_48_clean = {tri: d for tri, d in rebuilt_48_clean.items() if d}
+    assert rebuilt_48_clean == by_triple_48 and len(by_triple_48) == 48
+
+    # 2. Verify disconnected tube identities and all 4 vertex-star identities in Z[X, q]
     assert to_poly(TUBES[5]) == to_poly(TUBES[1]) + to_poly(TUBES[4])
     assert to_poly(TUBES[10]) == to_poly(TUBES[2]) + to_poly(TUBES[8])
+    for v, e1, e2, t3 in ((1, 3, 9, 11), (2, 3, 6, 7), (4, 6, 12, 14), (8, 9, 12, 13)):
+        assert to_poly(TUBES[e1]) + to_poly(TUBES[e2]) == to_poly(TUBES[v]) + to_poly(TUBES[t3])
 
-    # 3. Verify exact numerical equality at 64 distinct prime-weighted rational points over Q
-    import random
-    rng = random.Random(20261213)
-    for _ in range(64):
-        pt = [Fraction(rng.randint(1, 500), rng.randint(1, 50)) for _ in range(8)]
-        vals = {f: sum(a * b for a, b in zip(f, pt)) for den in diff_terms for f in den}
-        if any(v == 0 for v in vals.values()):
-            continue
-        total = Fraction(0)
-        for den, coeff in diff_terms.items():
-            prod_v = Fraction(1)
-            for f in den:
-                prod_v *= vals[f]
-            total += coeff / prod_v
-        assert total == 0, f"Rational evaluation mismatch: {total}"
+    # 3. Exact sampling-free flat-block numerator comparison: by_triple == by_triple_48 in Q(X, q)
+    assert _flat_block_signature(by_triple) == _flat_block_signature(by_triple_48)
     return True
 
 
@@ -437,18 +433,18 @@ def build_submission_dict(rep):
 
 
 def main():
-    raw_4, by_triple = derive_box_kernel()
-    print(f"Derived canonical connected 3-tube representation: {len(by_triple)} terms")
+    raw_4, by_triple_48, by_triple = derive_box_kernel()
+    print(f"Derived canonical connected 3-tube representation: {len(by_triple)} terms (from {len(by_triple_48)} raw 3-tube terms)")
     assert len(by_triple) == 40
-    assert verify_exact_rational_identity(raw_4, by_triple)
-    print("Exact algebraic & rational identity verified against raw 120-cone box integral!\n")
+    assert verify_exact_rational_identity(raw_4, by_triple_48, by_triple)
+    print("Exact sampling-free algebraic identity verified against raw 120-cone box integral!\n")
 
     size4_flats = prove_theorems(by_triple)
     reps = generate_all_16_minimal(by_triple, size4_flats)
     print(f"\nGenerated all {len(reps)} minimum-cardinality 40-term connected representations.")
     for bits, rep in reps:
-        assert verify_exact_rational_identity(raw_4, rep)
-    print("All 16 minimal representations pass exact rational identity check!")
+        assert verify_exact_rational_identity(raw_4, by_triple_48, rep)
+    print("All 16 minimal representations pass exact sampling-free algebraic identity check!")
 
     # Write canonical D_4-invariant representation (bits = (0,0,0,0)) to submission/box.json
     out_dir = Path(__file__).resolve().parent / "submission"

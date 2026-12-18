@@ -32,7 +32,7 @@ as a sum over 60 distinct four-tube denominators. In every ordering with both po
 $$L_S - L_K = \sum_{i \in S} X_i - \sum_{i \in K} X_i = \pm B_p(X),$$
 where $B_p(X) = X_1 + \sum_{i=2}^4 (-1)^{\mathrm{bit}_{i-2}(p)} X_i$ ($p \in \{0,\dots,7\}$). Applying
 $$\frac{1}{L_S L_K} = \frac{1}{L_S - L_K}\left(\frac{1}{L_K} - \frac{1}{L_S}\right)$$
-reduces every four-tube term without $L_{15} = B_0(X)$ to pure three-tube terms with external prefactors $\pm 1/B_p(X)$. Finally, the 32 entries containing disconnected tubes $L_5$ or $L_{10}$ pair up with identical coefficients into 16 pairs and collapse via
+reduces every four-tube term without $L_{15} = B_0(X)$ to pure three-tube terms with external prefactors $\pm 1/B_p(X)$. Finally, the 32 individual pole contributions (across 16 distinct triples) containing disconnected tubes $L_5$ or $L_{10}$ pair up with identical coefficients and collapse via
 $$\frac{1}{L_1 L_5} + \frac{1}{L_4 L_5} = \frac{1}{L_1 L_4}, \qquad \frac{1}{L_2 L_{10}} + \frac{1}{L_8 L_{10}} = \frac{1}{L_2 L_8},$$
 yielding exactly **40** distinct loop-independent connected three-tube triples.
 
@@ -76,7 +76,7 @@ Therefore $\operatorname{rank}_{\mathbb{C}(X)} \ge 144 \cdot 1 + 4 \cdot 3 = 156
 - Each of the 32 active size-3 flats has nonzero $\operatorname{Lead}_F(R)$ and therefore uniquely fixes its triple and coefficient ($\ge 1$ term each).
 - On each of the 4 vertex-star flats $F_i = \{v_i, e_i^-, e_i^+, t_i\}$, the invariant leading Laurent part is
   $$\operatorname{Lead}_{F_i}(R) = C_i(X)\,\frac{L_{e_i^-} + L_{e_i^+}}{L_{v_i} L_{e_i^-} L_{e_i^+} L_{t_i}} = C_i(X)\,\frac{L_{v_i} + L_{t_i}}{L_{v_i} L_{e_i^-} L_{e_i^+} L_{t_i}},$$
-  with $C_i(X) = \frac{1}{B_0(X)} - \frac{1}{B_{p_i}(X)} \neq 0$ ($p_1 = 2, p_2 = 4, p_3 = 7, p_4 = 1$, taking the appropriate sign convention for $B_7$). Because $L_{e_i^-} + L_{e_i^+} = L_{v_i} + L_{t_i}$ is not proportional to any of the four individual linear forms $L_{v_i}, L_{e_i^-}, L_{e_i^+}, L_{t_i}$, no single triple can reproduce $\operatorname{Lead}_{F_i}(R)$: at least **2** triples are required on each $F_i$.
+  with $C_1(X) = \frac{1}{B_0(X)} - \frac{1}{B_2(X)}$, $C_2(X) = \frac{1}{B_0(X)} - \frac{1}{B_4(X)}$, $C_3(X) = \frac{1}{B_0(X)} + \frac{1}{B_7(X)}$ (since with the printed definition $B_p(X) = X_1 + \sum_{j=2}^4 (-1)^{\mathrm{bit}_{j-2}(p)} X_j$, the omitted-vertex-1 difference is $D(\{1\}) = -X_1 + X_2 + X_3 + X_4 = -B_7(X)$, matching the `+1/B_7` sign in `submission/box.json`), and $C_4(X) = \frac{1}{B_0(X)} - \frac{1}{B_1(X)}$, all nonzero as elements of $\mathbb{C}(X)$. Because $L_{e_i^-} + L_{e_i^+} = L_{v_i} + L_{t_i}$ is not proportional to any of the four individual linear forms $L_{v_i}, L_{e_i^-}, L_{e_i^+}, L_{t_i}$, no single triple can reproduce $\operatorname{Lead}_{F_i}(R)$: at least **2** triples are required on each $F_i$.
 - Summing over the 36 disjoint active flats yields $|T| \ge 32 \times 1 + 4 \times 2 = 40$ over arbitrary $C_T(X) \in \mathbb{C}(X)$ and all 220 connected triples.
 - Within each 4-tube flat $F_i$, the 1-parameter local syzygy family $C_i(X)\big(\frac{1}{v e^- t} + \frac{1}{v e^+ t}\big) + \alpha_i(X)\big(\frac{1}{v e^- e^+} + \frac{1}{e^- e^+ t} - \frac{1}{v e^- t} - \frac{1}{v e^+ t}\big)$ achieves support size 2 if and only if $\alpha_i \in \{0, C_i(X)\}$ (vertex-3-site pair vs. two-edge pair). Across the 4 independent stars this produces **exactly $2^4 = 16$** minimal 40-term representations, of which exactly **2** are $D_4$-invariant (all four stars using Choice A, or all four using Choice B).
 
@@ -88,6 +88,8 @@ Enlarging the tube alphabet to all 14 proper tubes $\{1,\dots,14\}$ yields **256
 - 4 connected vertex-star size-4 flats ($\dim = 3$ each).
 
 Thus exact rank $= 192 \cdot 1 + 16 \cdot 2 + 4 \cdot 3 = 236$ and exact nullity $= 20$. For $R(X,q)$, the 36 active flats split as 16 size-3 flats, all 16 disconnected size-4 flats, and all 4 connected vertex-star flats. On each of the 16 disconnected size-4 flats $\{1,4,5,c\}$ (resp. $\{2,8,10,c\}$), the leading numerator is proportional to $L_5 = L_1 + L_4$ (resp. $L_{10} = L_2 + L_8$), which is not proportional to $L_1, L_4$ (resp. $L_2, L_8$); hence the unique 1-term realization on every disconnected flat is the purely connected triple $(1,4,c)$ (resp. $(2,8,c)$), while using $L_5$ or $L_{10}$ forces 2 terms. Therefore **40** remains the exact global minimum over all 256 loop-independent proper triples and arbitrary $C_T(X) \in \mathbb{C}(X)$, and every 40-term optimum is one of the 16 purely connected representations.
+
+*Extension to all $\binom{14}{3} = 364$ proper triples (credit: community review #2728, Xinglang Zhang & Zhiqing Cui):* Among the 108 loop-dependent triples in the 14-tube alphabet, 106 have full-form rank 3 while $(1, 4, 5)$ and $(2, 8, 10)$ have rank 2 even before fixing $X$ (so the empty-intersection argument alone does not cover those two triples). Community review #2728 proved exact direct-sum full ranks **201** (all 220 connected triples: $156 + 15 \cdot 3$) and **302** (all 364 proper triples: $236 + 12 \cdot 3 + 3 \cdot 10$) by matching loop-normal plane-grouped upper bounds with nonzero modular evaluation minors, certifying that **40** and the **16** purely connected optima remain sharp over all 364 proper triples as well.
 
 ---
 
@@ -119,7 +121,7 @@ Expected checker verdict:
 ## Sources Used
 
 All sources below were opened and checked directly:
-- Yong-Xiang Su and Dongyu Yang, *$n$-Gon Correlators in $d$-dimensions*, [arXiv:2611.15147](https://arxiv.org/abs/2611.15147) (HTML: [arXiv:2611.15147](https://arxiv.org/html/2611.15147)) — Section 2, Eq. (14) / Table 1 (48 basic box-integral terms grouped into 16 combinations; no minimality lower bound).
+- Yong-Xiang Su and Dongyu Yang, *$n$-Gon Correlators in $d$-dimensions*, [arXiv:2611.15147](https://arxiv.org/abs/2611.15147) (HTML: [arXiv:2611.15147](https://arxiv.org/html/2611.15147)) — Section 2, Eqs. (2.9)–(2.12) and Table 1 (48 basic box-integral terms grouped into 16 combinations; Eq. (2.14) is a partial-fraction identity; no minimality lower bound).
 - Song He, Xiang Li, Yong-Xiang Su, and Fan Zhu, *Tropical and Stringy Integrals for In-In Correlators*, [arXiv:2608.19720](https://arxiv.org/abs/2608.19720) (HTML: [arXiv:2608.19720](https://arxiv.org/html/2608.19720)) — vertex/edge time-integral factorization and disconnected-tube reduction.
 - Guilherme L. Pimentel and Tom Westerdijk, *On Cosmological Correlators at One Loop*, [arXiv:2601.00952](https://arxiv.org/abs/2601.00952).
 - Johannes Henn, Jiajie Mei, and Qinglin Yang, *A compact analytic formula for the one-loop triangle cosmological correlator*, [arXiv:2608.17877](https://arxiv.org/abs/2608.17877).
